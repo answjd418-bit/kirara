@@ -409,6 +409,42 @@ const strings={
   emptyInactive:["Select to start a mix.","선택해서 새 조합을 시작하세요."],
   moreSources:["+{0} more","외 {0}종"]
 };
+const resultCopy = {
+  en: {
+    mixEven: "{0} and {1} sit side by side, with neither feeling taking over.",
+    mixLead: "{0} leads the reading, while {1} lingers underneath.",
+    overlapStrong: "The fragments cluster tightly (overlap {0}%), so the two moods read as one dense signal.",
+    overlapLight: "The fragments stay distinct (overlap {0}%), leaving room for each feeling to be sensed separately.",
+    singleSource: "One emotion source shapes the entire reading."
+  },
+  ko: {
+    mixEven: "{0}와 {1}가 비슷한 무게로 함께 읽혀요.",
+    mixLead: "{0}의 인상이 중심이고, 아래에 {1}의 결이 남아요.",
+    overlapStrong: "조각이 촘촘히 포개져(겹침 {0}%) 두 감정이 하나의 밀도로 읽혀요.",
+    overlapLight: "조각 윤곽이 비교적 또렷해(겹침 {0}%) 각 감정이 따로 느껴져요.",
+    singleSource: "하나의 감정 조각이 전체 인상을 이끌어요."
+  }
+};
+
+function formatTemplate(template,...values){
+  return template.replace(/\{(\d+)\}/g,(_,i)=>values[Number(i)] ?? "");
+}
+
+function composeResultDescription(reading,feelings){
+  const locale = language === "ko" ? "ko" : "en";
+  if(!reading.second) return reading.first.description[locale === "ko" ? 1 : 0];
+  const key = reading.balanced ? "mixEven" : "mixLead";
+  return formatTemplate(resultCopy[locale][key],...feelings);
+}
+
+function composeResultEvidence(reading){
+  const locale = language === "ko" ? "ko" : "en";
+  if(!reading.second) return resultCopy[locale].singleSource;
+  const overlap = Math.round(reading.values[2] * 100);
+  const key = overlap >= 46 ? "overlapStrong" : "overlapLight";
+  return formatTemplate(resultCopy[locale][key],overlap);
+}
+
 let message=["loading"];
 const startTime=performance.now();
 let replay=null;
@@ -1098,6 +1134,29 @@ function stopResultMusic(){
  document.querySelectorAll("#result-music-recommendation [data-player]").forEach(el=>{el.textContent="00:00 / 00:30";});
 }
 resultDialog.addEventListener("close",stopResultMusic);
+const resultSequence={timers:[]};
+function clearResultSequence(){
+  while(resultSequence.timers.length)clearTimeout(resultSequence.timers.pop());
+  resultDialog.classList.remove('result-sequencing');
+  for(const dd of resultDialog.querySelectorAll('.result-signals dd'))dd.classList.add('is-live');
+}
+function queueResultSequence(){
+  clearResultSequence();
+  const rows=[...resultDialog.querySelectorAll('.result-signals dd')];
+  if(!rows.length)return;
+  if(motion.matches){
+    for(const row of rows)row.classList.add('is-live');
+    return;
+  }
+  resultDialog.classList.add('result-sequencing');
+  for(const row of rows)row.classList.remove('is-live');
+  const baseDelay=2550;
+  const step=260;
+  rows.forEach((row,index)=>{
+    resultSequence.timers.push(setTimeout(()=>row.classList.add('is-live'),baseDelay + step * index));
+  });
+}
+
 new MutationObserver(()=>{if(!resultDialog.open)stopResultMusic();}).observe(resultDialog,{attributes:true,attributeFilter:["open"]});
 function loadResultPreviews(){
  if(resultPreviewCache)return resultPreviewCache;
@@ -1186,19 +1245,14 @@ function renderExperiment(result){
   const feelings=[reading.first.name[i]];
   if(reading.second)feelings.push(reading.second.name[i]);
   $("#result-feelings").textContent=feelings.join(" / ");
-  $("#result-description").textContent=reading.second
-    ? t(reading.balanced?"mixEven":"mixLead",...feelings)
-    : reading.first.description[i];
+  $("#result-description").textContent=composeResultDescription(reading,feelings);
   for(const [index,row] of document.querySelectorAll(".result-signals dd").entries()){
     const value=reading.values[index];
     row.querySelector("output").textContent=value.toFixed(2);
     row.querySelector("meter").value=value;
   }
   renderMusicRecommendation(reading);
-  const overlap=reading.values[2];
-  $("#result-evidence").textContent=reading.second
-    ? t(overlap>=.46?"overlapStrong":"overlapLight",Math.round(overlap*100))
-    : t("singleSource");
+  $("#result-evidence").textContent=composeResultEvidence(reading);
   $("#result-sources").replaceChildren(...reading.ranked.map(([sample,count])=>{
     const line=document.createElement("li");
     const name=document.createElement("span");
@@ -1382,6 +1436,32 @@ const fxStyle=document.createElement('style');fxStyle.textContent=`
 @keyframes kr-music-pulse{0%,100%{scale:1;filter:saturate(1) brightness(1)}35%{scale:1.045;filter:saturate(1.35) brightness(1.15) drop-shadow(0 0 7px rgba(255,65,190,.36)) drop-shadow(0 0 12px rgba(20,230,255,.22))}65%{scale:1.012;filter:saturate(1.13) brightness(1.04)}}
 @keyframes kr-music-jitter{0%,68%,84%,100%{translate:0 0}72%{translate:3px -1px}76%{translate:-3px 1px}80%{translate:1px 0}}
 @keyframes kr-scan-noise{0%,80%,100%{opacity:0}40%{opacity:.5}90%{opacity:.8}}
+#result-dialog{width:min(64vw,calc(71dvh * 1.6));height:min(71dvh,40vw)}
+#result-dialog .result-body{grid-template-columns:minmax(265px,30.5%) minmax(0,1fr);margin:24px 8px 8px;gap:10px;line-height:1.38}
+#result-dialog .result-report-header{padding:0 0 18px;gap:7px}
+#result-dialog #result-title{font:600 clamp(14px,1.08vw,19px)/1.34 var(--mono,monospace);margin:13px 18px 0;letter-spacing:.01em;overflow-wrap:anywhere;word-break:keep-all}
+#result-dialog #result-feelings{margin:1px 18px 0;color:#b8b8b8;line-height:1.46;word-break:keep-all;overflow-wrap:break-word}
+#result-dialog #result-description,#result-dialog #result-evidence{margin:0 18px;font:600 .98em/1.43 var(--mono,monospace);word-break:keep-all;overflow-wrap:break-word}
+#result-dialog #result-description{margin-top:17px}
+#result-dialog #result-evidence{margin-top:.2em;margin-bottom:10px;color:#d6d6d6}
+#result-dialog .result-footnote,#result-dialog .result-shares{margin-left:18px;margin-right:18px}
+#result-dialog .retro-parameters{margin:8px 8px 0;padding:16px 12px 18px}
+#result-dialog .result-signals{gap:10px}
+#result-dialog .result-signals>div{grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:7px;line-height:1.2}
+#result-dialog .result-signals dd{display:grid;grid-template-columns:minmax(0,1fr) 4.2ch;gap:8px;align-items:center;opacity:1;transform:none;transition:opacity .24s ease,transform .24s ease}
+#result-dialog.result-sequencing .result-signals dd{opacity:0;transform:translateY(4px)}
+#result-dialog.result-sequencing .result-signals dd.is-live{opacity:1;transform:none}
+#result-dialog .result-signals meter{height:7px}
+#result-dialog .result-signals meter::-webkit-meter-bar{height:7px}
+#result-dialog #result-music-recommendation{padding:10px 12px!important}
+#result-dialog .result-track-card{grid-template-columns:clamp(58px,5.8vw,96px) minmax(0,1fr);gap:14px}
+#result-dialog .result-track-info{gap:7px;justify-content:flex-start}
+#result-dialog .result-track-info strong{line-height:1.35}
+#result-dialog .result-track-info p{line-height:1.45}
+#result-dialog .retro-footer{padding:7px 18px}
+@media(max-width:1100px){#result-dialog{width:min(88vw,1020px);height:min(79dvh,66vw)}#result-dialog .result-body{grid-template-columns:minmax(245px,31%) minmax(0,1fr)}#result-dialog #result-title,#result-dialog #result-feelings,#result-dialog #result-description,#result-dialog #result-evidence,#result-dialog .result-footnote,#result-dialog .result-shares{margin-left:14px;margin-right:14px}}
+@media(max-width:759px){#result-dialog .result-body{grid-template-columns:1fr;gap:12px}#result-dialog #result-title{font-size:1.1em;line-height:1.38}#result-dialog #result-feelings{line-height:1.42}#result-dialog #result-description,#result-dialog #result-evidence{line-height:1.45}#result-dialog .result-signals>div{grid-template-columns:minmax(0,1fr) minmax(0,40%)}}
+@media(prefers-reduced-motion:reduce){#result-dialog .result-signals dd{transition:none!important}}
 @media(prefers-reduced-motion:reduce){.kr-type-char,#result-artwork-preview.kr-music-live canvas,#result-artwork-preview.kr-music-live:after{animation:none!important}}
 `;document.head.append(fxStyle);
 function revealLabText(){
@@ -1392,8 +1472,8 @@ function revealLabText(){
  }
 }
 new MutationObserver(()=>{
- if(resultDialog.open){terminalType(resultDialog,'.retro-titlebar,.retro-header,.retro-footer,.result-report-header,.result-interpretation h3,.result-interpretation p,.result-shares summary,.retro-parameters h3,.result-signals dt,#result-artwork-title,#result-music-recommendation strong,#result-music-recommendation p,#result-music-recommendation small',4800);audio.cue("labText",{level:.55});}
- else{terminalRuns.get(resultDialog)?.();resultArtworkPreview.classList.remove('kr-music-live');}
+ if(resultDialog.open){queueResultSequence();terminalType(resultDialog,'.retro-titlebar,.retro-header,.retro-footer,.result-report-header,.result-interpretation h3,.result-interpretation p,.result-shares summary,.retro-parameters h3,.result-signals dt,#result-artwork-title,#result-music-recommendation strong,#result-music-recommendation p,#result-music-recommendation small',4800);audio.cue("labText",{level:.55});}
+ else{clearResultSequence();terminalRuns.get(resultDialog)?.();resultArtworkPreview.classList.remove('kr-music-live');}
 }).observe(resultDialog,{attributes:true,attributeFilter:['open']});
 
 window.addEventListener("kirara:enter",()=>{
