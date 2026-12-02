@@ -787,3 +787,26 @@ body{background:#000}
 .readouts .inline-asset-credits{display:block;position:static;margin:.6em 0 0;padding:.4em 0 0;border-top:1px solid #666;font-size:.85em;}
 .readouts .inline-asset-credits details{margin:.35em 0;}
 .readouts .inline-asset-credits a{color:inherit;overflow-wrap:anywhere;}
+
+/* Keep the scan progress inside the existing instrument frame. */
+.readouts .run > #scan-progress:not([hidden]) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 8px 5px;
+  gap: 6px;
+  line-height: 1;
+}
+.readouts .run > #scan-progress[hidden] { display: none; }
+.readouts #scan-progress-bar { display: block; flex: 1 1 0; width: 0; min-width: 0; max-width: 100%; height: 5px; margin: 0; }
+.readouts #scan-progress-value { flex: 0 0 4ch; min-width: 0; margin: 0; font-size: .85em; line-height: 1; white-space: nowrap; text-align: right; }
+.readouts .run:has(> #scan-progress:not([hidden])) .scan-summary { flex: 1 1 0; min-height: 0; height: auto; }
+@media(min-width:1081px){
+  .readouts .run > #scan-progress:not([hidden]) { padding: calc(3 * var(--ry)) calc(10 * var(--rx)) calc(6 * var(--ry)); gap: calc(8 * var(--rx)); }
+  .readouts #scan-progress-bar { height: max(3px, calc(5 * var(--ry))); }
+}
