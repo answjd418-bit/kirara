@@ -1461,6 +1461,23 @@ const fxStyle=document.createElement('style');fxStyle.textContent=`
 #result-dialog .retro-footer{padding:7px 18px}
 @media(max-width:1100px){#result-dialog{width:min(88vw,1020px);height:min(79dvh,66vw)}#result-dialog .result-body{grid-template-columns:minmax(245px,31%) minmax(0,1fr)}#result-dialog #result-title,#result-dialog #result-feelings,#result-dialog #result-description,#result-dialog #result-evidence,#result-dialog .result-footnote,#result-dialog .result-shares{margin-left:14px;margin-right:14px}}
 @media(max-width:759px){#result-dialog .result-body{grid-template-columns:1fr;gap:12px}#result-dialog #result-title{font-size:1.1em;line-height:1.38}#result-dialog #result-feelings{line-height:1.42}#result-dialog #result-description,#result-dialog #result-evidence{line-height:1.45}#result-dialog .result-signals>div{grid-template-columns:minmax(0,1fr) minmax(0,40%)}}
+
+/* V4: preserve natural text height, never let the metrics overlap the reading. */
+#result-dialog .result-report-reading{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#555 #000;container-type:inline-size;}
+#result-dialog .result-interpretation{flex:0 0 auto;min-height:max-content;height:auto;overflow:visible;padding-bottom:10px;}
+#result-dialog .retro-parameters{flex:0 0 auto;margin: auto 8px 0;padding:12px 8px 15px;}
+#result-dialog .result-report-header{padding-bottom:15px;gap:6px;}
+#result-dialog #result-description,#result-dialog #result-evidence{font-size:.93em;line-height:1.36;margin-left:16px;margin-right:16px;overflow-wrap:anywhere;}
+#result-dialog #result-description{margin-top:13px;}
+#result-dialog #result-evidence{margin-bottom:8px;}
+#result-dialog .result-footnote,#result-dialog .result-shares{position:static;margin:6px 16px;font-size:.76em;line-height:1.4;overflow-wrap:anywhere;}
+#result-dialog .result-shares[open] #result-sources{position:static;box-shadow:none;}
+#result-dialog .result-signals>div{grid-template-columns:minmax(0,1fr) minmax(0,33%);gap:5px;}
+#result-dialog .result-signals dt{font-size:.88em;letter-spacing:-.025em;line-height:1.25;overflow-wrap:normal;word-break:normal;}
+#result-dialog .result-signals dd{gap:5px;grid-template-columns:minmax(0,1fr) 4ch;}
+@media(min-width:760px){#result-dialog{width:min(70vw,calc(84dvh * 1.6));height:min(84dvh,43.75vw);max-height:90dvh;}#result-dialog .result-body{grid-template-columns:minmax(0,34%) minmax(0,1fr);margin-top:20px;}}
+@media(max-width:1100px) and (min-width:760px){#result-dialog{width:90vw;height:84dvh;}}
+@media(max-width:759px){#result-dialog{width:calc(100vw - 24px);height:auto;max-height:90dvh;}#result-dialog .result-report-reading{overflow:visible;container-type:normal;}}
 @media(prefers-reduced-motion:reduce){#result-dialog .result-signals dd{transition:none!important}}
 @media(prefers-reduced-motion:reduce){.kr-type-char,#result-artwork-preview.kr-music-live canvas,#result-artwork-preview.kr-music-live:after{animation:none!important}}
 `;document.head.append(fxStyle);
