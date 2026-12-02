@@ -327,7 +327,7 @@ reportExport.type="button";reportExport.textContent="Export Report";reportExport
 $(".result-report-actions").append(reportExport);
 reportExport.addEventListener("click",()=>{
  const fields=["#result-title","#result-cell","#result-feelings","#result-description","#result-evidence","#result-sources"];
- const text=["EMOTION LAB : experiment result",...fields.map(sel=>$(sel).innerText),...Array.from(document.querySelectorAll(".result-signals>div"),row=>row.querySelector("dt").textContent+" : "+row.querySelector("output").textContent),$("#result-music-recommendation")?.innerText||"",$(".result-footnote").textContent].join("\n\n");
+ const text=["EMOTION LAB : experiment result",...fields.map(sel=>$(sel).textContent),...Array.from(document.querySelectorAll(".result-signals>div"),row=>row.querySelector("dt").textContent+" : "+row.querySelector("output").textContent),$("#result-music-recommendation")?.innerText||"",$(".result-footnote").textContent].join("\n\n");
  const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="kirara-emotion-report.txt";resultDialog.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 });
 
@@ -1480,6 +1480,22 @@ const fxStyle=document.createElement('style');fxStyle.textContent=`
 @media(max-width:759px){#result-dialog{width:calc(100vw - 24px);height:auto;max-height:90dvh;}#result-dialog .result-report-reading{overflow:visible;container-type:normal;}}
 @media(prefers-reduced-motion:reduce){#result-dialog .result-signals dd{transition:none!important}}
 @media(prefers-reduced-motion:reduce){.kr-type-char,#result-artwork-preview.kr-music-live canvas,#result-artwork-preview.kr-music-live:after{animation:none!important}}
+
+/* V5: match the original report reference; omit secondary notes from the visible card. */
+#result-dialog .result-footnote,#result-dialog .result-shares{display:none!important;}
+#result-dialog #result-feelings{color:#ddd;margin:2px 18px 0;line-height:1.4;}
+#result-dialog .result-report-header{padding-bottom:clamp(13px,2vh,24px);}
+#result-dialog .result-interpretation{padding-bottom:12px;}
+#result-dialog #result-description,#result-dialog #result-evidence{font-size:1em;line-height:1.4;color:#eee;margin-left:18px;margin-right:18px;}
+#result-dialog #result-evidence{margin-bottom:0;}
+#result-dialog .retro-parameters{padding:clamp(12px,2vh,20px) 10px; margin-top:auto;}
+#result-dialog .result-signals dt{font-size:.92em;letter-spacing:-.02em;}
+#result-dialog .result-track-meta{color:#ddd;line-height:1.35;}
+#result-dialog .result-track-meta a,#result-dialog .result-track-meta [data-player]{color:#ddd!important;}
+#result-dialog .result-track-meta>span:first-child{white-space:normal;}
+#result-dialog .result-report-reading{overflow-y:auto;}
+@media(min-width:760px){#result-dialog .result-body{grid-template-columns:minmax(0,32%) minmax(0,1fr);margin-top:clamp(16px,2.8vh,28px);}}
+@media(max-width:759px){#result-dialog .result-report-reading{overflow:visible;}}
 `;document.head.append(fxStyle);
 function revealLabText(){
  if(motion.matches)return;
