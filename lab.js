@@ -259,15 +259,71 @@ reportStyle.textContent=`
 #result-dialog .result-signals meter::-moz-meter-bar{background:#eee;border-radius:0;}
 #result-dialog .result-signals output{grid-column:2;grid-row:1;text-align:right;white-space:nowrap;}
 
+
+/* Final result layout */
+#result-dialog{width:min(62.5vw,calc(69.5dvh * 1.6));height:min(69.5dvh,39.1vw);max-height:90dvh;padding:8px;border:1px solid #ccc;outline:1px solid #555;outline-offset:-5px;overflow:auto;aspect-ratio:auto;--window-w:min(62.5vw,calc(69.5dvh * 1.6));}
+#result-dialog[open]{display:flex;flex-direction:column;}
+#result-dialog::backdrop{background:#000a}
+#result-dialog .retro-titlebar{justify-content:space-between;background:#ddd;border:1px solid #888;outline:1px solid #aaa;outline-offset:3px;margin:4px 4px 0;padding:10px 16px;flex:none;font-size:clamp(14px,1.25vw,21px);line-height:1.4;}
+#result-dialog .retro-path,#result-dialog .retro-titlebar>span:first-child{display:none;}
+#result-dialog .result-close button{background:#ddd;border:1px solid #999;width:30px;height:30px;padding:0;min-height:0;font-size:0;line-height:1;}
+#result-dialog .result-close button:after{content:'×';font:30px/26px Arial,sans-serif;}
+#result-dialog .result-body{grid-template-columns:minmax(0,31.3%) minmax(0,1fr);gap:8px;flex:1;min-height:0;margin:29px 8px 8px;border:0;align-items:stretch;font-size:clamp(10px,.85vw,14px);line-height:1.32;}
+#result-dialog .result-report-reading,#result-dialog .result-report-plate{display:flex;flex-direction:column;min-width:0;min-height:0;gap:0;padding:0;border:0;}
+#result-dialog .result-report-reading{border:1px solid #aaa;overflow:auto;scrollbar-width:thin;}
+#result-dialog .result-report-header{display:grid;gap:8px;padding:0 0 22px;border-bottom:1px solid #aaa;flex:none;}
+#result-dialog .result-report-header>p:first-child,#result-dialog .result-artwork figcaption,#result-dialog #result-reading-title{display:block;background:#ddd;color:#000;width:100%;max-width:none;box-sizing:border-box;border:0;margin:0;padding:8px 11px;font:600 1em/1.35 var(--mono,monospace);text-transform:uppercase;}
+#result-dialog .result-report-header>p:first-child:before,#result-dialog .result-artwork figcaption:before,#result-dialog #result-reading-title:before{content:'■';margin-right:5px;}
+#result-dialog #result-reading-title{background:#000;color:#eee;border-bottom:1px solid #aaa;}
+#result-dialog #result-cell{display:none;}
+#result-dialog #result-title{font:600 clamp(15px,1.25vw,21px)/1.25 var(--mono,monospace);margin:14px 22px 0;}
+#result-dialog #result-feelings{font:inherit;color:#aaa;margin:0 22px;}
+#result-dialog .result-interpretation{display:block;flex:1;min-height:0;}
+#result-dialog #result-description,#result-dialog #result-evidence{font:600 1em/1.32 var(--mono,monospace);color:#eee;margin:0 22px;overflow-wrap:anywhere;}
+#result-dialog #result-description{margin-top:20px;}
+#result-dialog #result-evidence{margin-bottom:10px;}
+#result-dialog .result-footnote,#result-dialog .result-shares{font-size:.78em;color:#999;margin:5px 22px;}
+#result-dialog .retro-parameters{flex:none;margin:10px 8px 0;padding:20px 14px 24px;border-top:1px solid #555;}
+#result-dialog .retro-parameters h3{display:none;}
+#result-dialog .result-signals{display:grid;gap:8px;margin:0;padding:0;}
+#result-dialog .result-signals>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,33%);gap:6px;align-items:center;font:inherit;}
+#result-dialog .result-signals dt{text-transform:uppercase;}
+#result-dialog .result-signals dd{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:5px;align-items:center;margin:0;}
+#result-dialog .result-signals meter{display:block;grid-column:1;grid-row:1;width:100%;height:6px;appearance:none;background:#444;border:0;}
+#result-dialog .result-signals meter::-webkit-meter-bar{background:#444;height:6px;border:0;border-radius:0;}
+#result-dialog .result-signals meter::-webkit-meter-optimum-value,#result-dialog .result-signals meter::-webkit-meter-suboptimum-value,#result-dialog .result-signals meter::-webkit-meter-even-less-good-value{background:#00dedd;border-radius:0;}
+#result-dialog .result-signals meter::-moz-meter-bar{background:#00dedd;}
+#result-dialog .result-signals>div:last-child{display:none;}
+#result-dialog .result-report-reading:has(.result-shares[open]) .result-signals>div:last-child{display:grid;}
+#result-dialog .result-report-plate{gap:8px;}
+#result-dialog .result-artwork{display:flex;flex-direction:column;flex:1;min-height:0;margin:0;padding:0;border:1px solid #aaa;gap:8px;}
+#result-dialog #result-artwork-preview{position:relative;display:block;flex:1;min-height:100px;height:auto;margin:0 7px 7px;border:1px solid #555;overflow:hidden;background:#000;}
+#result-dialog #result-artwork-preview:before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(90deg,#777 0 10%,transparent 10% 11.2%) top/100% 1px no-repeat,repeating-linear-gradient(90deg,#777 0 10%,transparent 10% 11.2%) bottom/100% 1px no-repeat;opacity:.75;}
+#result-dialog #result-artwork-preview canvas{position:absolute;inset:0;width:100%;height:100%;max-height:100%;object-fit:contain;filter:none;display:block;}
+#result-dialog #result-music-recommendation{border:1px solid #aaa!important;padding:12px!important;margin:0!important;flex:none;font:inherit;}
+#result-dialog .result-track-card{display:grid;grid-template-columns:clamp(56px,6.25vw,103px) minmax(0,1fr);gap:13px;align-items:stretch;}
+#result-dialog .result-track-cover{position:relative;aspect-ratio:1;display:grid;place-items:center;border:1px solid #777;background:#292929;outline:1px solid #444;outline-offset:3px;overflow:hidden;color:#ddd;}
+#result-dialog .result-track-cover [data-listen]{position:absolute;inset:0;z-index:2;border:0!important;background:transparent!important;color:#ddd!important;font-size:0!important;width:100%;height:100%;}
+#result-dialog .result-track-cover [data-listen]:after{content:'▶';font-size:32px;text-shadow:0 1px 6px #000;}
+#result-dialog .result-track-cover [data-listen][aria-pressed=true]:after{content:'■';}
+#result-dialog .result-track-info{display:flex;flex-direction:column;gap:6px;min-width:0;}
+#result-dialog .result-track-info p{margin:0;}
+#result-dialog .result-track-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;color:#999;font-size:.9em;}
+#result-dialog .retro-footer{display:flex;align-items:center;gap:8px;flex:none;border:1px solid #555;padding:7px 20px;font-size:clamp(10px,.85vw,14px);}
+#result-dialog .result-report-actions{display:flex;gap:8px;margin:0;padding:0;}
+#result-dialog .result-report-actions button{border:0;background:transparent;color:#ddd;padding:0;min-height:0;font:inherit;text-decoration:underline;text-underline-offset:3px;}
+#result-dialog .result-report-actions form{display:none;}
+@media(max-width:1100px){#result-dialog{width:min(88vw,1000px);height:min(78dvh,62vw);}#result-dialog .result-body{margin-top:20px;}#result-dialog #result-title,#result-dialog #result-feelings,#result-dialog #result-description,#result-dialog #result-evidence,#result-dialog .result-footnote,#result-dialog .result-shares{margin-left:12px;margin-right:12px;}#result-dialog .retro-parameters{padding:12px 4px;}}
+@media(max-width:759px){#result-dialog{width:calc(100vw - 24px);height:auto;max-height:90dvh;}#result-dialog .result-body{grid-template-columns:1fr;min-height:auto;flex:none;margin:16px 4px 8px;gap:10px;font-size:12px;}#result-dialog .result-report-reading{overflow:visible;}#result-dialog #result-artwork-preview{min-height:230px;}#result-dialog .retro-footer{flex-wrap:wrap;padding:8px;}#result-dialog .result-track-card{grid-template-columns:70px minmax(0,1fr);}}
 `;
 document.head.append(reportStyle);
 const reportCaption=$("#result-artwork-title");
-reportCaption.textContent="Result Preview";
+reportCaption.textContent="PREVIEW";
 reportCaption.dataset.ko="결과 미리보기";
 const reportSave=$("#save-result-png");
 reportSave.textContent="SAVE PNG";reportSave.dataset.ko="PNG 저장";
 const reportExport=document.createElement("button");
-reportExport.type="button";reportExport.textContent="EXPORT";reportExport.dataset.ko="보고서 내보내기";
+reportExport.type="button";reportExport.textContent="Export Report";reportExport.dataset.ko="보고서 내보내기";
 $(".result-report-actions").append(reportExport);
 reportExport.addEventListener("click",()=>{
  const fields=["#result-title","#result-cell","#result-feelings","#result-description","#result-evidence","#result-sources"];
@@ -278,18 +334,18 @@ reportExport.addEventListener("click",()=>{
 // Reuse the original live report nodes and their existing event handlers.
 const retroBar=document.createElement("header");retroBar.className="retro-titlebar";
 const retroIcon=document.createElement("span");retroIcon.textContent="✱";retroIcon.setAttribute("aria-hidden","true");
-const retroName=document.createElement("strong");retroName.textContent="Emotion-Lab 1.0 - Experiment Result";retroName.dataset.ko="Emotion-Lab 1.0 - 실험 결과";
+const retroName=document.createElement("strong");retroName.textContent="KIRARA: EMOTION LAB [1.0]";retroName.dataset.ko="KIRARA: 감정 실험실 [1.0]";
 const retroPath=document.createElement("span");retroPath.className="retro-path";retroPath.textContent="/usr/emotionlab/run [RESULT]";
 retroBar.append(retroIcon,retroName,retroPath,$(".result-close"));resultDialog.prepend(retroBar);
-const reportHeading=$(".result-report-header>p:first-child");reportHeading.textContent="EXPERIMENT RESULT";reportHeading.dataset.ko="실험 결과";
-const readingHeading=$("#result-reading-title");readingHeading.textContent="Interpretation";readingHeading.dataset.ko="감정 해석";
+const reportHeading=$(".result-report-header>p:first-child");reportHeading.textContent="EXPERIMENT RESULTS";reportHeading.dataset.ko="실험 결과";
+const readingHeading=$("#result-reading-title");readingHeading.textContent="EMOTIONAL INTERPRETATION";readingHeading.dataset.ko="감정 해석";
 const retroParameters=document.createElement("section");retroParameters.className="retro-parameters";
 const parametersHeading=document.createElement("h3");parametersHeading.textContent="Parameters";parametersHeading.dataset.ko="분석 지표";
 retroParameters.append(parametersHeading,$(".result-signals"));
 const reportReading=$(".result-report-reading");reportReading.append(retroParameters);
 $("#result-dialog .result-scan")?.remove();
 const retroFooter=document.createElement("footer");retroFooter.className="retro-footer";
-const retroReady=document.createElement("span");retroReady.className="retro-status";retroReady.textContent="Ready. | Commands:";retroReady.dataset.ko="분석 완료. | 명령:";
+const retroReady=document.createElement("span");retroReady.className="retro-status";retroReady.textContent="Analysis Complete...";retroReady.dataset.ko="분석 완료...";
 retroFooter.append(retroReady,$(".result-report-actions"),exportStatus);resultDialog.append(retroFooter);
 
 // v2 alignment: update the action label before collecting bilingual copy.
@@ -1063,11 +1119,11 @@ function renderMusicRecommendation(reading){
  if(section&&section.tagName!=="SECTION"){section.remove();section=null;}
  if(!section){section=document.createElement("section");section.id="result-music-recommendation";document.querySelector(".result-report-plate").append(section);}
  section.style.cssText="border-top:1px solid #666;margin-top:3px;padding-top:6px;display:grid;gap:4px;min-width:0";
- const heading=document.createElement("strong");heading.textContent=ko?"+ 추천 음악":"+ RECOMMENDED TRACK";
+ const heading=document.createElement("strong");heading.textContent=ko?"추천 음악 --> ":"RECOMMENDED TRACK --> ";
  const items=reading.ranked.slice(0,1).map(([sample,count])=>{
   const track=musicMatches[sample.id];if(!track)return null;
   const item=document.createElement("div");item.style.cssText="display:grid;gap:3px;margin:0";
-  const name=document.createElement("strong");name.textContent="KIRARA — "+track[ko?1:0];name.style.color="#00dedd";
+  const name=document.createElement("strong");name.textContent="(KIRARA - "+track[ko?1:0]+")";name.style.color="#00dedd";
   const reason=document.createElement("p");reason.textContent=track[ko?3:2];
   const link=document.createElement("a");link.href="https://music.apple.com/us/album/sarah/1856541802";link.target="_blank";link.rel="noopener noreferrer";link.textContent=ko?"Apple Music에서 듣기 ↗":"OPEN IN APPLE MUSIC ↗";link.style.cssText="color:#aaa;text-decoration:underline;font-size:.85em";
   const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:8px;border:1px solid #666;padding:3px 5px;min-width:0";
@@ -1088,25 +1144,26 @@ function renderMusicRecommendation(reading){
     await audio.play();
    }catch(e){if(generation===resultPreviewGeneration){stopResultMusic();player.textContent=ko?"미리듣기 불가 · 링크 이용":"UNAVAILABLE · USE LINK";}}
   });
-  row.append(play,player);row.append(link);link.style.marginLeft="auto";
-  const cover=document.createElement("div");cover.style.cssText="width:clamp(48px,8dvh,66px);aspect-ratio:1;position:relative;display:grid;place-items:center;border:1px solid #666;background:#101010;overflow:hidden;align-self:start;color:#aaa;font-size:9px;text-align:center";
-  cover.textContent="KIRARA / SARAH";
-  const info=document.createElement("div");info.style.cssText="display:grid;gap:3px;min-width:0;align-content:start";
-  const album=document.createElement("small");album.textContent="Sarah · KIRARA";album.style.color="#aaa";
-  info.append(name,album,reason);
-  const card=document.createElement("div");card.style.cssText="display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;min-width:0";card.append(cover,info);
+  const cover=document.createElement("div");cover.className="result-track-cover";
+  cover.append(play);play.setAttribute("aria-label",ko?"추천 음악 미리듣기":"Play recommended track");
+  const info=document.createElement("div");info.className="result-track-info";
+  const trackHeading=document.createElement("div");trackHeading.append(heading,name);
+  const meta=document.createElement("div");meta.className="result-track-meta";
+  const hint=document.createElement("span");hint.textContent=ko?"앨범을 클릭하여 재생":"CLICK AN ALBUM TO PLAY";
+  meta.append(hint,player,link);info.append(trackHeading,reason,meta);
+  const card=document.createElement("div");card.className="result-track-card";card.append(cover,info);
   loadResultPreviews().then(tracks=>{
    const match=tracks.find(x=>x.trackName.toLowerCase()===track[0].toLowerCase()||x.trackName===track[1]);
    const art=(match||tracks.find(x=>x.artworkUrl100))?.artworkUrl100;
    if(!art)return;
    const image=document.createElement("img");image.alt=ko?"Sarah 앨범 커버":"Sarah album cover";image.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000";
-   image.addEventListener("load",()=>cover.replaceChildren(image),{once:true});image.src=art.replace(/^http:/,"https:");
+   image.addEventListener("load",()=>cover.prepend(image),{once:true});image.src=art.replace(/^http:/,"https:");
    if(match?.trackViewUrl)link.href=match.trackViewUrl;
   }).catch(()=>{});
-  item.append(card,row);return item;
+  item.append(card);return item;
  }).filter(Boolean);
  const note=document.createElement("small");note.textContent=ko?"Apple Music 미리듣기 · 최대 30초 · 예술적 해석":"Apple Music preview · up to 30 sec · Artistic interpretation";
- section.replaceChildren(heading,...items,note);
+ section.replaceChildren(...items);
  loadResultPreviews().catch(()=>{});
 }
 
