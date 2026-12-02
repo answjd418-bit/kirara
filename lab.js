@@ -322,15 +322,6 @@ reportCaption.textContent="PREVIEW";
 reportCaption.dataset.ko="결과 미리보기";
 const reportSave=$("#save-result-png");
 reportSave.textContent="SAVE PNG";reportSave.dataset.ko="PNG 저장";
-const reportExport=document.createElement("button");
-reportExport.type="button";reportExport.textContent="Export Report";reportExport.dataset.ko="보고서 내보내기";
-$(".result-report-actions").append(reportExport);
-reportExport.addEventListener("click",()=>{
- const fields=["#result-title","#result-cell","#result-feelings","#result-description","#result-evidence","#result-sources"];
- const text=["EMOTION LAB : experiment result",...fields.map(sel=>$(sel).textContent),...Array.from(document.querySelectorAll(".result-signals>div"),row=>row.querySelector("dt").textContent+" : "+row.querySelector("output").textContent),$("#result-music-recommendation")?.innerText||"",$(".result-footnote").textContent].join("\n\n");
- const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="kirara-emotion-report.txt";resultDialog.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-});
-
 // Reuse the original live report nodes and their existing event handlers.
 const retroBar=document.createElement("header");retroBar.className="retro-titlebar";
 const retroIcon=document.createElement("span");retroIcon.textContent="✱";retroIcon.setAttribute("aria-hidden","true");
