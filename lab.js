@@ -1751,3 +1751,21 @@ resultReferenceSpacing.textContent=`
 document.head.append(resultReferenceSpacing);
 
 const krSequenceFix=document.createElement("style");krSequenceFix.textContent=`#result-dialog.result-sequencing .result-signals dd:not(.is-live){visibility:hidden;opacity:0;transition:none!important}#result-dialog.result-sequencing .result-signals dd.is-live{visibility:visible;opacity:1}`;document.head.append(krSequenceFix);
+
+// Center the result copy within the existing reference-aligned panels.
+const krCenteredTitle=document.createElement('div');
+krCenteredTitle.className='kr-centered-title';
+const krTitleNode=document.querySelector('#result-title');
+if(krTitleNode){krTitleNode.before(krCenteredTitle);krCenteredTitle.append(krTitleNode,document.querySelector('#result-feelings'));}
+const krCenteredCopy=document.createElement('style');
+krCenteredCopy.textContent=`
+#result-dialog .kr-centered-title{display:flex;flex-direction:column;justify-content:center;min-height:0;flex:1 1 auto;padding:4px 0;box-sizing:border-box;gap:calc(var(--u)*.8);}
+#result-dialog .kr-centered-title #result-title,#result-dialog .kr-centered-title #result-feelings{margin:0 calc(var(--u)*1.6);}
+@media(min-width:760px){
+#result-dialog .kr-centered-title{justify-content:safe center;overflow:auto;scrollbar-width:none;padding:calc(var(--u)*.65) 0;}
+#result-dialog .kr-reading-copy{display:flex;flex-direction:column;justify-content:safe center;box-sizing:border-box;padding:calc(var(--u)*.7) 0;gap:calc(var(--u)*.55);}
+#result-dialog .kr-reading-copy #result-description,#result-dialog .kr-reading-copy #result-evidence{flex:none;margin:0 calc(var(--u)*1.8);font-size:.93em;line-height:1.26;}
+}
+@media(max-width:759px){#result-dialog .kr-centered-title{padding:12px 0;}#result-dialog .kr-reading-copy{padding:10px 0;}}
+`;
+document.head.append(krCenteredCopy);
