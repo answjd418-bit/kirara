@@ -1315,293 +1315,61 @@ $("#show-result").addEventListener("click",()=>{
   if(!resultDialog.open)resultDialog.showModal();
 });
 
-function wrapCanvasText(ctx,text,maxWidth,maxLines=Infinity){
-  const lines=[];
-  for(const raw of String(text||"").split(/\n+/)){
-    const words=raw.trim()?raw.trim().split(/\s+/):[""];
-    let line="";
-    for(const word of words){
-      const candidate=line?line+" "+word:word;
-      if(line&&ctx.measureText(candidate).width>maxWidth){
-        lines.push(line);
-        line=word;
-      }else{
-        line=candidate;
-      }
-    }
-    lines.push(line);
-  }
-  if(lines.length<=maxLines)return lines;
-  const kept=lines.slice(0,maxLines);
-  let tail=kept[kept.length-1].replace(/[\s.]+$/g,"");
-  while(tail&&ctx.measureText(tail+"…").width>maxWidth)tail=tail.slice(0,-1).trimEnd();
-  kept[kept.length-1]=(tail||kept[kept.length-1])+"…";
-  return kept;
-}
-
-function drawWrappedCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines=Infinity){
-  const lines=wrapCanvasText(ctx,text,maxWidth,maxLines);
-  lines.forEach((line,index)=>ctx.fillText(line,x,y+index*lineHeight));
-  return y+lines.length*lineHeight;
-}
-
-function drawPanelFrame(ctx,x,y,w,h,label){
-  ctx.save();
-  ctx.strokeStyle="#d8d8d8";
-  ctx.lineWidth=2;
-  ctx.strokeRect(x,y,w,h);
-  ctx.strokeStyle="rgba(255,255,255,.18)";
-  ctx.strokeRect(x+6,y+6,w-12,h-12);
-  ctx.fillStyle="#0c0d0f";
-  ctx.fillRect(x+16,y-1,Math.min(w-32,Math.max(210,ctx.measureText(label).width+42)),42);
-  ctx.strokeStyle="#cfcfcf";
-  ctx.beginPath();
-  ctx.moveTo(x+12,y+42);
-  ctx.lineTo(x+w-12,y+42);
-  ctx.stroke();
-  ctx.fillStyle="#f2f2f2";
-  ctx.font="700 18px 'Roboto Mono','OCR A Extended',monospace";
-  ctx.textBaseline="middle";
-  ctx.fillText(label,x+28,y+20);
-  ctx.restore();
-}
-
-function drawValueBar(ctx,x,y,w,h,value,color,label){
-  ctx.save();
-  ctx.font="16px 'Roboto Mono','OCR A Extended',monospace";
-  ctx.textBaseline="middle";
-  ctx.fillStyle="#f0f0f0";
-  ctx.fillText(label,x,y+h*.5-2);
-  const labelW=Math.max(160,ctx.measureText(label).width+12);
-  const barX=x+labelW;
-  const barW=Math.max(120,w-labelW-54);
-  ctx.fillStyle="#202225";
-  ctx.fillRect(barX,y+(h-9)/2,barW,9);
-  ctx.strokeStyle="#666";
-  ctx.strokeRect(barX,y+(h-9)/2,barW,9);
-  ctx.fillStyle=color;
-  ctx.fillRect(barX+1,y+(h-7)/2,Math.max(0,Math.min(barW-2,(barW-2)*value)),7);
-  ctx.fillStyle="#f2f2f2";
-  ctx.textAlign="right";
-  ctx.fillText(value.toFixed(2),x+w,y+h*.5-2);
-  ctx.restore();
-}
-
-function fitBox(width,height,maxWidth,maxHeight){
-  const scale=Math.min(maxWidth/Math.max(1,width),maxHeight/Math.max(1,height));
-  return {width:Math.round(width*scale),height:Math.round(height*scale)};
-}
-
 async function renderStyledResultExport(result){
-  try{ if(document.fonts?.ready) await document.fonts.ready; }catch{}
-  const W=1800,H=1260;
-  const exportCanvas=document.createElement("canvas");
-  exportCanvas.width=W;exportCanvas.height=H;
-  const ctx=exportCanvas.getContext("2d");
-  const ko=language==="ko";
-  const labels=ko?{
-    window:"KIRARA: EMOTION LAB [1.0]",
-    path:"/usr/emotionlab/run/cell_"+result.slot.toLowerCase()+" [RESULT]",
-    result:"EXPERIMENT RESULT",
-    interpretation:"EMOTIONAL INTERPRETATION",
-    preview:"PREVIEW",
-    parameters:"PARAMETERS",
-    track:"RECOMMENDED TRACK",
-    sources:"SOURCE GRAPHICS",
-    cell:"CELL "+result.slot+" · FRAGMENTS "+result.layers.length,
-    graphic:"YOUR EMOTION GRAPHIC",
-    note:"This is an artistic reading based on the composition of the fragments.",
-    scan:"SCAN MAP",
-    share:"SHARE"
-  }:{
-    window:"KIRARA: EMOTION LAB [1.0]",
-    path:"/usr/emotionlab/run/cell_"+result.slot.toLowerCase()+" [RESULT]",
-    result:"EXPERIMENT RESULT",
-    interpretation:"EMOTIONAL INTERPRETATION",
-    preview:"PREVIEW",
-    parameters:"PARAMETERS",
-    track:"RECOMMENDED TRACK",
-    sources:"SOURCE GRAPHICS",
-    cell:"CELL "+result.slot+" · FRAGMENTS "+result.layers.length,
-    graphic:"YOUR EMOTION GRAPHIC",
-    note:"This is an artistic reading based on the composition of the fragments.",
-    scan:"SCAN MAP",
-    share:"SHARE"
+  try{if(document.fonts?.ready)await document.fonts.ready;}catch{}
+  const W=1800, ko=language==='ko', i=ko?1:0;
+  const c=document.createElement('canvas'); c.width=W;c.height=1260;
+  const g=c.getContext('2d');
+  const reading=result.reading, feelings=[reading.first.name[i],...(reading.second?[reading.second.name[i]]:[])];
+  const track=musicMatches[reading.ranked[0]?.[0]?.id];
+  const mono="'Roboto Mono', 'Noto Sans KR', monospace";
+  const font=(size,bold=false)=>`${bold?'700':'400'} ${size}px ${mono}`;
+  const layout=(str,size,width,bold=false)=>{
+    g.font=font(size,bold);const lines=[];
+    for(const paragraph of String(str||'').split('\n')){
+      let line='';for(const word of paragraph.split(/\s+/)){
+        if(line&&g.measureText(line+' '+word).width>width){lines.push(line);line='';}
+        if(g.measureText(word).width>width){for(const ch of word){if(line&&g.measureText(line+ch).width>width){lines.push(line);line='';}line+=ch;}}
+        else line+=(line?' ':'')+word;
+      }if(line)lines.push(line);
+    }return {lines,size,bold,step:Math.ceil(size*1.5)};
   };
-  const title=result.reading.title[ko?1:0];
-  const feelings=[result.reading.first.name[ko?1:0]];
-  if(result.reading.second)feelings.push(result.reading.second.name[ko?1:0]);
-  const subtitle=feelings.join(" / ");
-  const description=composeResultDescription(result.reading,feelings);
-  const evidence=composeResultEvidence(result.reading);
-  const track=musicMatches[result.reading.ranked[0]?.[0]?.id]||null;
-  const baseColor=result.reading.ranked[0]?.[0]?.color||"#00dedd";
-  const accentColor=result.reading.ranked[1]?.[0]?.color||"#ffffff";
-
-  ctx.fillStyle="#050608";
-  ctx.fillRect(0,0,W,H);
-
-  const vignette=ctx.createRadialGradient(W*.5,H*.45,120,W*.5,H*.45,W*.8);
-  vignette.addColorStop(0,"rgba(255,255,255,.02)");
-  vignette.addColorStop(.55,"rgba(255,255,255,.01)");
-  vignette.addColorStop(1,"rgba(0,0,0,.0)");
-  ctx.fillStyle=vignette;
-  ctx.fillRect(0,0,W,H);
-
-  const glowA=ctx.createRadialGradient(W*.74,H*.3,20,W*.74,H*.3,320);
-  glowA.addColorStop(0,baseColor+"55");
-  glowA.addColorStop(1,"rgba(0,0,0,0)");
-  ctx.fillStyle=glowA;ctx.fillRect(0,0,W,H);
-  const glowB=ctx.createRadialGradient(W*.82,H*.72,20,W*.82,H*.72,260);
-  glowB.addColorStop(0,accentColor+"35");
-  glowB.addColorStop(1,"rgba(0,0,0,0)");
-  ctx.fillStyle=glowB;ctx.fillRect(0,0,W,H);
-
-  ctx.save();
-  ctx.strokeStyle="rgba(255,255,255,.08)";
-  ctx.lineWidth=1;
-  for(let x=84;x<W-84;x+=32){ctx.beginPath();ctx.moveTo(x,90);ctx.lineTo(x,H-84);ctx.stroke();}
-  for(let y=118;y<H-84;y+=32){ctx.beginPath();ctx.moveTo(84,y);ctx.lineTo(W-84,y);ctx.stroke();}
-  ctx.restore();
-
-  ctx.strokeStyle="#e4e4e4";
-  ctx.lineWidth=2;
-  ctx.strokeRect(28,28,W-56,H-56);
-  ctx.strokeStyle="rgba(255,255,255,.45)";
-  ctx.strokeRect(36,36,W-72,H-72);
-
-  ctx.fillStyle="#e8e8e8";
-  ctx.fillRect(40,40,W-80,54);
-  ctx.fillStyle="#0a0a0a";
-  ctx.font="400 18px 'Roboto Mono','OCR A Extended',monospace";
-  ctx.textBaseline="middle";
-  ctx.fillText("✳ "+labels.window,62,67);
-  ctx.textAlign="right";
-  ctx.fillText(labels.path,W-62,67);
-  ctx.textAlign="left";
-
-  const leftX=64,leftW=560,rightX=652,rightW=1084;
-  const panelTop=156;
-  drawPanelFrame(ctx,leftX,panelTop,leftW,220,labels.result);
-  drawPanelFrame(ctx,leftX,398,leftW,288,labels.interpretation);
-  drawPanelFrame(ctx,leftX,708,leftW,194,labels.parameters);
-  drawPanelFrame(ctx,leftX,924,leftW,248,labels.sources);
-  drawPanelFrame(ctx,rightX,panelTop,rightW,704,labels.preview);
-  drawPanelFrame(ctx,rightX,888,rightW,284,labels.track);
-
-  ctx.fillStyle="#ffffff";
-  ctx.font="700 22px 'Roboto Mono','OCR A Extended',monospace";
-  ctx.fillText(labels.cell,leftX+24,panelTop+78);
-  ctx.font="700 34px 'Roboto Mono','OCR A Extended',monospace";
-  drawWrappedCanvasText(ctx,title,leftX+24,panelTop+128,leftW-48,40,2);
-  ctx.fillStyle="#bfc3c8";
-  ctx.font="20px 'Roboto Mono','OCR A Extended',monospace";
-  drawWrappedCanvasText(ctx,subtitle,leftX+24,panelTop+180,leftW-48,28,2);
-
-  ctx.fillStyle="#f2f2f2";
-  ctx.font="16px 'Roboto Mono','OCR A Extended',monospace";
-  drawWrappedCanvasText(ctx,description,leftX+24,446,leftW-48,28,6);
-  ctx.fillStyle="#a6abb1";
-  ctx.font="15px 'Roboto Mono','OCR A Extended',monospace";
-  drawWrappedCanvasText(ctx,evidence,leftX+24,584,leftW-48,24,3);
-  ctx.fillStyle="#858b92";
-  ctx.font="14px 'Roboto Mono','OCR A Extended',monospace";
-  drawWrappedCanvasText(ctx,labels.note,leftX+24,652,leftW-48,22,2);
-
-  const parameterLabels=[
-    ko?"시각적 균형":"VISUAL BALANCE",
-    ko?"조각 밝기":"FRAGMENT BRIGHTNESS",
-    ko?"조각 겹침":"FRAGMENT OVERLAP",
-    ko?"맥동":"PULSE"
-  ];
-  result.reading.values.forEach((value,index)=>drawValueBar(ctx,leftX+24,748+index*36,leftW-48,24,value,"#00dedd",parameterLabels[index]));
-
-  ctx.fillStyle="#d8d8d8";
-  ctx.font="16px 'Roboto Mono','OCR A Extended',monospace";
-  const sourceList=result.reading.ranked.slice(0,4);
-  sourceList.forEach(([sample,count],index)=>{
-    const name=sample[ko?"ko":"en"]||sample[ko?1:0]||sample.id;
-    const pct=Math.round(count/Math.max(1,result.layers.length)*100);
-    const y=972+index*38;
-    ctx.fillStyle=index===0?"#ffffff":"#cbcbcb";
-    ctx.fillText(String(index+1).padStart(2,"0")+"  "+name.toUpperCase(),leftX+24,y);
-    ctx.textAlign="right";
-    ctx.fillText(String(pct).padStart(2,"0")+"%",leftX+282,y);
-    ctx.textAlign="left";
-    ctx.fillStyle=sample.color||"#00dedd";
-    ctx.fillRect(leftX+300,y-11,220*(pct/100),7);
-    ctx.fillStyle="#2d2f34";
-    ctx.fillRect(leftX+300+220*(pct/100),y-11,220*(1-pct/100),7);
-  });
-  if(result.scan?.map){
-    ctx.strokeStyle="#5b5b5b";
-    ctx.strokeRect(leftX+300,1010,228,136);
-    ctx.fillStyle="#969ba2";
-    ctx.font="14px 'Roboto Mono','OCR A Extended',monospace";
-    ctx.fillText(labels.scan,leftX+314,1000);
-    ctx.drawImage(result.scan.map,leftX+312,1022,204,112);
-  }
-
-  const innerX=rightX+24, innerY=panelTop+56, innerW=rightW-48, innerH=620;
-  ctx.fillStyle="#030405";
-  ctx.fillRect(innerX,innerY,innerW,innerH);
-  ctx.strokeStyle="#d8d8d8";
-  ctx.lineWidth=2;
-  ctx.strokeRect(innerX,innerY,innerW,innerH);
-  ctx.strokeStyle="rgba(255,255,255,.12)";
-  for(let x=innerX+18;x<innerX+innerW-18;x+=42){ctx.beginPath();ctx.moveTo(x,innerY);ctx.lineTo(x,innerY+innerH);ctx.stroke();}
-  for(let y=innerY+18;y<innerY+innerH-18;y+=42){ctx.beginPath();ctx.moveTo(innerX,y);ctx.lineTo(innerX+innerW,y);ctx.stroke();}
-  ctx.fillStyle="#f0f0f0";
-  ctx.font="16px 'Roboto Mono','OCR A Extended',monospace";
-  ctx.fillText(labels.graphic,innerX+18,innerY+28);
-
-  const artGlow=ctx.createRadialGradient(innerX+innerW*.5,innerY+innerH*.48,30,innerX+innerW*.5,innerY+innerH*.48,240);
-  artGlow.addColorStop(0,baseColor+"30");
-  artGlow.addColorStop(.58,accentColor+"12");
-  artGlow.addColorStop(1,"rgba(0,0,0,0)");
-  ctx.fillStyle=artGlow;
-  ctx.fillRect(innerX,innerY,innerW,innerH);
-
-  const artFit=fitBox(result.artwork.width,result.artwork.height,innerW-110,innerH-120);
-  const artX=innerX+(innerW-artFit.width)/2;
-  const artY=innerY+(innerH-artFit.height)/2+12;
-  ctx.save();
-  ctx.shadowColor=baseColor+"44";
-  ctx.shadowBlur=28;
-  ctx.drawImage(result.artwork,artX,artY,artFit.width,artFit.height);
-  ctx.restore();
-
-  ctx.fillStyle="#9aa0a7";
-  ctx.font="15px 'Roboto Mono','OCR A Extended',monospace";
-  ctx.fillText("DRAG / ROTATE · SCROLL / ZOOM · R / RESET",innerX+18,innerY+innerH-18);
-
-  if(track){
-    const trackTitle="KIRARA — "+track[ko?1:0];
-    ctx.fillStyle="#00dedd";
-    ctx.font="700 26px 'Roboto Mono','OCR A Extended',monospace";
-    drawWrappedCanvasText(ctx,trackTitle,rightX+34,958,rightW-68,32,1);
-    ctx.fillStyle="#f0f0f0";
-    ctx.font="18px 'Roboto Mono','OCR A Extended',monospace";
-    drawWrappedCanvasText(ctx,track[ko?3:2],rightX+34,1004,rightW-68,28,3);
-    ctx.fillStyle="#a6abb1";
-    ctx.font="15px 'Roboto Mono','OCR A Extended',monospace";
-    ctx.fillText(ko?"Apple Music preview · up to 30 sec":"Apple Music preview · up to 30 sec",rightX+34,1100);
-  }
-
-  ctx.strokeStyle="#53565b";
-  ctx.beginPath();
-  ctx.moveTo(rightX+24,1132);
-  ctx.lineTo(rightX+rightW-24,1132);
-  ctx.stroke();
-  ctx.fillStyle="#f1f1f1";
-  ctx.font="18px 'Roboto Mono','OCR A Extended',monospace";
-  ctx.fillText(ko?"Analysis Complete... Export Report":"Analysis Complete... Export Report",leftX+24,H-76);
-  ctx.textAlign="right";
-  ctx.fillStyle="#9aa0a7";
-  ctx.fillText("KIRARA : EMOTION LAB",W-64,H-76);
-  ctx.textAlign="left";
-
-  return exportCanvas;
+  const text=(str,x,y,size=20,color='#eee',bold=false,align='left')=>{g.font=font(size,bold);g.fillStyle=color;g.textAlign=align;g.textBaseline='top';g.fillText(str,x,y);};
+  const block=(b,x,y,color='#eee')=>{b.lines.forEach((line,j)=>text(line,x,y+j*b.step,b.size,color,b.bold));return y+b.lines.length*b.step;};
+  const line=(x,y,x2,y2,color='#777')=>{g.strokeStyle=color;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();};
+  const X=72,L=560,R=660,RW=1068,p=24;
+  const title=layout(reading.title[i],36,L-2*p,true), sub=layout(feelings.join(' / '),23,L-2*p);
+  const desc=layout(composeResultDescription(reading,feelings),22,L-2*p), evidence=layout(composeResultEvidence(reading),20,L-2*p);
+  const note=layout(ko?'조각의 구성을 바탕으로 한 예술적 해석입니다.':'An artistic reading based on the fragment composition.',17,L-2*p);
+  const reason=layout(track?track[ko?3:2]:'',23,RW-48);
+  const top=146, titleY=top+64, subY=titleY+title.lines.length*title.step+12;
+  const interpY=subY+sub.lines.length*sub.step+36, descY=interpY+68;
+  const evidenceY=descY+desc.lines.length*desc.step+16,noteY=evidenceY+evidence.lines.length*evidence.step+16;
+  const mid=Math.max(820,noteY+note.lines.length*note.step+30), bottom=mid+48;
+  const musicH=track?Math.max(228,110+reason.lines.length*reason.step):160;
+  const footer=Math.max(bottom+224,bottom+musicH)+32,H=footer+76;
+  c.height=H;g.fillStyle='#000';g.fillRect(0,0,W,H);
+  g.strokeStyle='#ddd';g.lineWidth=2;g.strokeRect(28,28,W-56,H-56);g.strokeStyle='#555';g.strokeRect(38,38,W-76,H-76);
+  text('KIRARA: EMOTION LAB [1.0]',X,65,24,'#eee',true);text('/usr/emotionlab/run/cell_'+result.slot.toLowerCase()+' [RESULT]',W-X,65,19,'#999',false,'right');
+  const rule=(x,y,w)=>{g.strokeStyle='#999';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y-7);g.lineTo(x+7,y);g.lineTo(x+w-7,y);g.lineTo(x+w,y-7);g.stroke();};
+  const header=(label,x,y,w)=>{rule(x,y,w);text('▪ '+label,x+18,y+13,20,'#eee',true);line(x,y+48,x+w,y+48);};
+  header(ko?'실험 결과':'EXPERIMENT RESULTS',X,top,L);
+  header(ko?'미리보기':'PREVIEW',R,top,RW);
+  block(title,X+p,titleY);block(sub,X+p,subY,'#aaa');
+  header(ko?'감정 해석':'EMOTIONAL INTERPRETATION',X,interpY,L);
+  block(desc,X+p,descY);block(evidence,X+p,evidenceY,'#ccc');block(note,X+p,noteY,'#999');rule(X,mid,L);
+  const ay=top+78,ah=mid-ay;
+  g.strokeStyle='#666';g.setLineDash([5,6]);g.strokeRect(R,ay,RW,ah);g.setLineDash([]);
+  for(const sx of [1,-1])for(const sy of [1,-1]){const x=sx===1?R:R+RW,y=sy===1?ay:mid;line(x,y,x+sx*130,y,'#eee');line(x,y,x,y+sy*38,'#eee');}
+  const art=result.artwork,scale=Math.min((RW-120)/art.width,(ah-100)/art.height);
+  g.imageSmoothingQuality='high';g.drawImage(art,R+(RW-art.width*scale)/2,ay+(ah-art.height*scale)/2,art.width*scale,art.height*scale);
+  for(const x of [X+42,X+L-42])for(let j=0;j<3;j++){g.fillStyle='#666';g.beginPath();g.arc(x,mid+11+j*12,4,0,Math.PI*2);g.fill();}
+  rule(X,bottom,L);line(R,bottom,R+RW,bottom);
+  const labels=ko?['시각적 균형','조각 밝기','조각 겹침','맥동']:['VISUAL BALANCE','FRAGMENT BRIGHTNESS','FRAGMENT OVERLAP','PULSATION'];
+  reading.values.forEach((v,j)=>{const y=bottom+36+j*43;const value=Number.isFinite(v)?Math.max(0,Math.min(1,v)):0;text(labels[j],X+18,y,19);g.fillStyle='#444';g.fillRect(X+350,y+7,115,9);g.fillStyle='#00dedd';g.fillRect(X+350,y+7,115*value,9);text(value.toFixed(2),X+L-18,y,19,'#eee',false,'right');});
+  if(track){text(ko?'추천 음악':'RECOMMENDED TRACK',R+18,bottom+24,20,'#ddd',true);text('KIRARA — '+track[ko?1:0],R+18,bottom+62,28,'#00dedd',true);block(reason,R+18,bottom+108,'#ddd');}
+  line(X,footer,R+RW,footer);text(ko?'분석 완료.':'Analysis Complete.',X+4,footer+20,19);text('CELL '+result.slot+' / FRAGMENTS '+result.layers.length,R+RW-4,footer+20,19,'#aaa',false,'right');
+  return c;
 }
 
 saveResultPng.addEventListener("click",async()=>{
